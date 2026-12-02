@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Interactive Debugger · AI Coding Mentor{% endblock %}
+{% block page_heading %}Interactive Debugging Workbench{% endblock %}
+{% block page_subheading %}Step-by-step debugging guidance, safe execution trace &amp; before/after comparison{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Debug Input Editor</h3>
+    <div class="toolbar">
+      <button class="btn btn-secondary btn-sm" id="btn-debug-sample-bug">Buggy Example</button>
+      <button class="btn btn-secondary btn-sm" id="btn-debug-sample-trace">Runtime Trace Example</button>
+    </div>
+  </div>
+
+  <textarea id="debug-code" class="code-editor">def compute_total(prices):
+    total = 0
+    for price in prices:
+        total += price
+    return total
+
+items = [10, 20, 30]
+result = compute_total(items)
+print("Total:", result)</textarea>
+
+  <div class="toolbar mt-16">
+    <button class="btn btn-primary" id="btn-run-debug">Analyze &amp; Trace Code</button>
+  </div>
+</div>
+
+<div class="grid-2 mt-20">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Step-by-Step Debugging Guidance</h3>
+    </div>
+    <div id="debug-guidance" class="list-stack">
+      <div class="alert alert-info">Click <strong>Analyze &amp; Trace Code</strong> to get structured debugging steps.</div>
+    </div>
+    <div id="debug-issues" class="list-stack mt-16"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Safe Variable Execution Trace</h3>
+      <span class="pill pill-cyan">Isolated Subprocess</span>
+    </div>
+    <div id="debug-trace-output">
+      <p style="color: var(--text-secondary); margin: 0;">Execution line trace and variable snapshots will appear here.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-20">
+  <div class="card-header">
+    <h3 class="card-title">Before &amp; After Code Comparison</h3>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label class="field-label">Before (Submitted Code)</label>
+      <pre class="code-block" id="debug-before"></pre>
+    </div>
+    <div>
+      <label class="field-label">After (Suggested Correction)</label>
+      <pre class="code-block" id="debug-after"></pre>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  document.getElementById("btn-debug-sample-bug").addEventListener("click", () => {
+    document.getElementById("debug-code").value =
+`def is_eligible(age)
+    if age = 18:
+        return True
+    return False
+print(is_eligible(age_input))`;
+  });
+
+  document.getElementById("btn-debug-sample-trace").addEventListener("click", () => {
+    document.getElementById("debug-code").value =
+`total = 0
+for step in range(1, 5):
+    total += step * 2
+print("Final total:", total)`;
+  });
+
+  document.getElementById("btn-run-debug").addEventListener("click", async () => {
+    const code = document.getElementById("debug-code").value;
+    const res = await MentorUI.postJson("/api/debug-trace", { code });
+    if (!res.ok || !res.data.ok) {
+      document.getElementById("debug-guidance").innerHTML = `<div class="alert alert-error">${MentorUI.escapeHtml(res.data.error || "Debug failed.")}</div>`;
+      return;
+    }
+
+    const diag = res.data.diagnosis;
+    const trace = res.data.trace;
+    MentorUI.updateTopbarScore(res.data.total_score);
+    MentorUI.notifyBadges(res.data.new_badges);
+
+    document.getElementById("debug-guidance").innerHTML = (diag.step_by_step_guidance || []).map(step =>
+      `<div class="list-item">${MentorUI.formatMarkdownLite(step)}</div>`
+    ).join("");
+
+    document.getElementById("debug-issues").innerHTML = (diag.issues || []).map(issue => `
+      <div class="alert ${issue.severity === "error" ? "alert-error" : "alert-warning"}">
+        <strong>Line ${issue.line} · ${MentorUI.escapeHtml(issue.type)}</strong>
+        <div>${MentorUI.formatMarkdownLite(issue.message)}</div>
+        <div style="font-size:0.8rem;margin-top:4px;"><em>Suggestion:</em> ${MentorUI.formatMarkdownLite(issue.suggestion)}</div>
+      </div>
+    `).join("") || `<div class="alert alert-success">No static errors detected.</div>`;
+
+    document.getElementById("debug-before").textContent = diag.before_code || code;
+    document.getElementById("debug-after").textContent = diag.after_code || code;
+
+    const traceEl = document.getElementById("debug-trace-output");
+    if (!trace.ok) {
+      traceEl.innerHTML = `<div class="alert alert-warning">${MentorUI.escapeHtml(trace.error)}</div>`;
+    } else {
+      let html = "";
+      if (trace.runtime_error) {
+        html += `<div class="alert alert-error"><strong>Runtime Exception:</strong> ${MentorUI.escapeHtml(trace.runtime_error)}</div>`;
+      }
+      if (trace.stdout) {
+        html += `<div class="alert alert-success"><strong>Console Output:</strong><br><code>${MentorUI.escapeHtml(trace.stdout)}</code></div>`;
+      }
+      const rows = (trace.steps || []).slice(0, 25).map(s => `
+        <div class="list-item">
+          <span class="line-num">L${s.line}</span>
+          <code style="font-size:0.78rem;word-break:break-all;">${MentorUI.escapeHtml(JSON.stringify(s.locals))}</code>
+        </div>
+      `).join("");
+      traceEl.innerHTML = html + `<div class="list-stack" style="max-height:260px;overflow-y:auto;">${rows || '<p style="color:var(--text-secondary);">No trace steps captured.</p>'}</div>`;
+    }
+  });
+})();
+</script>
+{% endblock %}

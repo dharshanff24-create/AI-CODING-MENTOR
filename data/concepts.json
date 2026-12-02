@@ -1,0 +1,290 @@
+[
+  {
+    "id": "variables",
+    "title": "Variables",
+    "category": "Fundamentals",
+    "difficulty": "Beginner",
+    "order": 1,
+    "simple_explanation": "A variable is a named container in memory that stores a value so you can reuse and update it throughout your program. In Python, you create a variable simply by assigning a value with `=` without declaring its type beforehand.",
+    "real_world_analogy": "Think of a variable like a labeled storage jar in a kitchen. The label on the jar (`sugar`, `rice`) is the variable name, and whatever you put inside is the value—you can swap out what's inside anytime.",
+    "syntax": "variable_name = value",
+    "example_code": "student_name = \"Dharshan M\"\ncourse_progress = 85\nis_active = True\nprint(f\"{student_name} has {course_progress}% progress (Active: {is_active})\")",
+    "expected_output": "Dharshan M has 85% progress (Active: True)",
+    "related_concepts": ["data-types", "functions", "lists"],
+    "practice_exercise": {
+      "prompt": "Create two variables `language` (set to `'Python'`) and `version` (set to `3.12`), then print `Learning Python 3.12`.",
+      "starter_code": "language = \"Python\"\nversion = 3.12\nprint(f\"Learning {language} {version}\")",
+      "hint": "Use an f-string inside print() to combine both variables cleanly."
+    }
+  },
+  {
+    "id": "data-types",
+    "title": "Data Types",
+    "category": "Fundamentals",
+    "difficulty": "Beginner",
+    "order": 2,
+    "simple_explanation": "Data types classify the kind of value a variable holds and determine which operations can be performed on it. Python's core built-in types include `int` (whole numbers), `float` (decimals), `str` (text), `bool` (True/False), and `NoneType`.",
+    "real_world_analogy": "Just like a bank form separates your age (a whole number), account balance (a decimal amount), and full name (text), Python uses data types to treat numbers, text, and true/false flags appropriately.",
+    "syntax": "type(value)  # Returns the data type of value",
+    "example_code": "age = 21\ngpa = 9.15\ntrack = \"AI & Data Science\"\ncompleted = False\nprint(type(age), type(gpa), type(track), type(completed))",
+    "expected_output": "<class 'int'> <class 'float'> <class 'str'> <class 'bool'>",
+    "related_concepts": ["variables", "lists", "dictionaries"],
+    "practice_exercise": {
+      "prompt": "Convert the string `'42'` into an integer, add `8` to it, and print the result and its type.",
+      "starter_code": "raw_num = \"42\"\nnum = int(raw_num) + 8\nprint(num, type(num))",
+      "hint": "Use `int()` to cast a numeric string into an integer before arithmetic."
+    }
+  },
+  {
+    "id": "loops",
+    "title": "Loops",
+    "category": "Control Flow",
+    "difficulty": "Beginner",
+    "order": 3,
+    "simple_explanation": "Loops repeat a block of code automatically without duplicating lines. Python provides `for` loops (to iterate over sequences like lists or `range()`) and `while` loops (to repeat as long as a condition stays True).",
+    "real_world_analogy": "A loop is like a music playlist on repeat or an assembly line checking each parcel on a conveyor belt one by one until the belt is empty.",
+    "syntax": "for item in iterable:\n    # body\n\nwhile condition:\n    # body",
+    "example_code": "scores = [78, 85, 92]\ntotal = 0\nfor score in scores:\n    total += score\nprint(\"Average:\", round(total / len(scores), 2))",
+    "expected_output": "Average: 85.0",
+    "related_concepts": ["lists", "functions", "recursion"],
+    "practice_exercise": {
+      "prompt": "Use a `for` loop with `range(1, 6)` to calculate and print the sum of numbers from 1 to 5.",
+      "starter_code": "total = 0\nfor n in range(1, 6):\n    total += n\nprint(total)",
+      "hint": "`range(1, 6)` produces 1, 2, 3, 4, 5 (the stop value 6 is excluded)."
+    }
+  },
+  {
+    "id": "lists",
+    "title": "Lists",
+    "category": "Data Structures",
+    "difficulty": "Beginner",
+    "order": 4,
+    "simple_explanation": "A list is an ordered, mutable (changeable) collection of items enclosed in square brackets `[]`. Lists can hold duplicates, support indexing and slicing, and allow adding or removing elements.",
+    "real_world_analogy": "A list is like a numbered to-do notepad: items stay in order, you can cross one off, insert a new task in the middle, or replace item #2.",
+    "syntax": "items = [item1, item2, item3]\nitems.append(item4)",
+    "example_code": "topics = [\"Variables\", \"Loops\", \"Functions\"]\ntopics.append(\"Lists\")\nprint(\"First:\", topics[0], \"| Total:\", len(topics))",
+    "expected_output": "First: Variables | Total: 4",
+    "related_concepts": ["tuples", "loops", "sets"],
+    "practice_exercise": {
+      "prompt": "Given `nums = [3, 1, 4]`, append `2`, sort the list, and print it.",
+      "starter_code": "nums = [3, 1, 4]\nnums.append(2)\nnums.sort()\nprint(nums)",
+      "hint": "Call `.append(2)` first, then `.sort()` to sort in place."
+    }
+  },
+  {
+    "id": "tuples",
+    "title": "Tuples",
+    "category": "Data Structures",
+    "difficulty": "Beginner",
+    "order": 5,
+    "simple_explanation": "A tuple is an ordered, immutable (unchangeable) collection of items enclosed in parentheses `()`. Once created, its elements cannot be modified, making tuples safer for fixed records and faster than lists.",
+    "real_world_analogy": "A tuple is like GPS coordinates `(12.9716, 77.5946)` or a birth date—fixed values that represent one constant record and shouldn't be accidentally altered.",
+    "syntax": "point = (x, y)\nx_val, y_val = point  # tuple unpacking",
+    "example_code": "student_record = (\"DAS015035\", \"Dharshan M\", \"AI-LT-005\")\ncode, name, task = student_record\nprint(f\"{name} ({code}) -> {task}\")",
+    "expected_output": "Dharshan M (DAS015035) -> AI-LT-005",
+    "related_concepts": ["lists", "dictionaries", "data-types"],
+    "practice_exercise": {
+      "prompt": "Unpack `dims = (1920, 1080)` into `width` and `height` and print `1920x1080`.",
+      "starter_code": "dims = (1920, 1080)\nwidth, height = dims\nprint(f\"{width}x{height}\")",
+      "hint": "Tuple unpacking assigns each element to matching variables on the left of `=`."
+    }
+  },
+  {
+    "id": "functions",
+    "title": "Functions",
+    "category": "Fundamentals",
+    "difficulty": "Beginner",
+    "order": 6,
+    "simple_explanation": "A function is a reusable, named block of code defined with `def` that performs a specific task. It can accept input parameters and send back a result with `return`, keeping programs modular and DRY (Don't Repeat Yourself).",
+    "real_world_analogy": "A function is like a coffee machine: you give it inputs (water and coffee beans), it runs its internal steps, and returns a cup of coffee every time you press the button.",
+    "syntax": "def function_name(param1, param2=default):\n    \"\"\"Docstring.\"\"\"\n    return result",
+    "example_code": "def calculate_percentage(obtained, total=100):\n    \"\"\"Return score percentage rounded to one decimal.\"\"\"\n    return round((obtained / total) * 100, 1)\n\nprint(calculate_percentage(46, 50))",
+    "expected_output": "92.0",
+    "related_concepts": ["variables", "recursion", "modules"],
+    "practice_exercise": {
+      "prompt": "Write a function `greet(name)` that returns `'Hello, <name>!'` and print `greet('Dharshan')`.",
+      "starter_code": "def greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Dharshan\"))",
+      "hint": "Use `return` inside the function rather than `print` so callers can reuse the string."
+    }
+  },
+  {
+    "id": "dictionaries",
+    "title": "Dictionaries",
+    "category": "Data Structures",
+    "difficulty": "Beginner",
+    "order": 7,
+    "simple_explanation": "A dictionary stores data as `key: value` pairs inside curly braces `{}`. Keys must be unique and immutable (like strings or numbers), allowing near-instant lookups by key rather than numeric position.",
+    "real_world_analogy": "A dictionary is like a real-world phonebook or English dictionary: you look up a unique word (key) and immediately find its definition (value) without reading every page.",
+    "syntax": "mapping = {\"key\": value}\nval = mapping.get(\"key\", default)",
+    "example_code": "profile = {\"id\": \"DAS015035\", \"name\": \"Dharshan M\", \"score\": 95}\nprofile[\"track\"] = \"Data Science\"\nprint(profile.get(\"name\"), \"Score:\", profile[\"score\"])",
+    "expected_output": "Dharshan M Score: 95",
+    "related_concepts": ["lists", "sets", "tuples"],
+    "practice_exercise": {
+      "prompt": "Create a dictionary `counts = {'a': 1, 'b': 2}`, increment `'a'` by 1, and print `counts['a']`.",
+      "starter_code": "counts = {\"a\": 1, \"b\": 2}\ncounts[\"a\"] += 1\nprint(counts[\"a\"])",
+      "hint": "Access and update a dictionary value using `counts['a'] += 1`."
+    }
+  },
+  {
+    "id": "sets",
+    "title": "Sets",
+    "category": "Data Structures",
+    "difficulty": "Intermediate",
+    "order": 8,
+    "simple_explanation": "A set is an unordered collection of unique elements defined with `{}` or `set()`. Sets automatically eliminate duplicates and support mathematical operations like union (`|`), intersection (`&`), and difference (`-`).",
+    "real_world_analogy": "A set is like a guest badge registry at a conference: even if someone scans their badge three times, their ID appears only once in the unique attendees set.",
+    "syntax": "unique_items = {1, 2, 3}\na & b  # intersection",
+    "example_code": "tags_a = {\"python\", \"ml\", \"flask\"}\ntags_b = {\"python\", \"nlp\", \"sklearn\"}\nprint(\"Common:\", sorted(tags_a & tags_b))\nprint(\"Unique count:\", len(tags_a | tags_b))",
+    "expected_output": "Common: ['python']\nUnique count: 5",
+    "related_concepts": ["lists", "dictionaries", "tuples"],
+    "practice_exercise": {
+      "prompt": "Remove duplicates from `[1, 2, 2, 3, 3, 3]` using `set()` and print the sorted list.",
+      "starter_code": "nums = [1, 2, 2, 3, 3, 3]\nprint(sorted(set(nums)))",
+      "hint": "Wrap the list in `set(nums)` and pass that to `sorted()`."
+    }
+  },
+  {
+    "id": "modules",
+    "title": "Modules",
+    "category": "Code Organization",
+    "difficulty": "Intermediate",
+    "order": 9,
+    "simple_explanation": "A module is simply a `.py` file containing Python functions, classes, and variables that you can import into another file. Python also includes a rich Standard Library (`math`, `json`, `ast`, `datetime`) ready to import anytime.",
+    "real_world_analogy": "Modules are like specialized toolboxes in a workshop: instead of forging your own hammer every project, you open the carpentry toolbox (`import math`) and use the tools inside.",
+    "syntax": "import module_name\nfrom module_name import specific_item",
+    "example_code": "import math\nfrom datetime import date\n\nprint(\"Sqrt(144):\", math.isqrt(144), \"| Year:\", date(2026, 12, 2).year)",
+    "expected_output": "Sqrt(144): 12 | Year: 2026",
+    "related_concepts": ["functions", "classes", "exception-handling"],
+    "practice_exercise": {
+      "prompt": "Import `statistics` and print the mean of `[10, 20, 30]`.",
+      "starter_code": "import statistics\nprint(statistics.mean([10, 20, 30]))",
+      "hint": "Use `statistics.mean(...)` from Python's built-in `statistics` module."
+    }
+  },
+  {
+    "id": "exception-handling",
+    "title": "Exception Handling",
+    "category": "Robustness",
+    "difficulty": "Intermediate",
+    "order": 10,
+    "simple_explanation": "Exception handling lets your program catch and recover gracefully from runtime errors (`ZeroDivisionError`, `ValueError`, `FileNotFoundError`) using `try`, `except`, `else`, and `finally` blocks instead of crashing.",
+    "real_world_analogy": "Exception handling is like an airbag and seatbelt in a car: you drive normally in `try`, and if an unexpected collision occurs, `except` handles it safely while `finally` ensures cleanup happens.",
+    "syntax": "try:\n    risky_operation()\nexcept SpecificError as err:\n    handle_error(err)\nfinally:\n    cleanup()",
+    "example_code": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Cannot divide by zero\"\n\nprint(safe_divide(10, 2), \"|\", safe_divide(10, 0))",
+    "expected_output": "5.0 | Cannot divide by zero",
+    "related_concepts": ["file-handling", "functions", "classes"],
+    "practice_exercise": {
+      "prompt": "Wrap `int('abc')` in a `try/except ValueError` block that prints `'Invalid number'` on failure.",
+      "starter_code": "try:\n    val = int(\"abc\")\nexcept ValueError:\n    print(\"Invalid number\")",
+      "hint": "Catch the exact `ValueError` exception rather than a bare `except:`."
+    }
+  },
+  {
+    "id": "file-handling",
+    "title": "File Handling",
+    "category": "Robustness",
+    "difficulty": "Intermediate",
+    "order": 11,
+    "simple_explanation": "File handling allows Python programs to read from and write to persistent files on disk (such as `.txt`, `.csv`, or `.json`). Using the `with open(...)` context manager ensures the file is always closed automatically.",
+    "real_world_analogy": "Opening a file with `with` is like checking out a library book with an automatic return chute—even if you finish early or drop your notes, the book is guaranteed to be checked back in.",
+    "syntax": "with open(path, \"r\", encoding=\"utf-8\") as file:\n    content = file.read()",
+    "example_code": "import json\npayload = {\"student\": \"DAS015035\", \"score\": 100}\nserialized = json.dumps(payload)\nprint(\"JSON ready:\", serialized)",
+    "expected_output": "JSON ready: {\"student\": \"DAS015035\", \"score\": 100}",
+    "related_concepts": ["exception-handling", "modules", "dictionaries"],
+    "practice_exercise": {
+      "prompt": "Use `json.loads('{\"level\": \"Intermediate\"}')` to parse a JSON string and print the `level` value.",
+      "starter_code": "import json\ndata = json.loads('{\"level\": \"Intermediate\"}')\nprint(data[\"level\"])",
+      "hint": "`json.loads()` converts a JSON-formatted string into a Python dictionary."
+    }
+  },
+  {
+    "id": "classes",
+    "title": "Classes",
+    "category": "Object-Oriented Programming",
+    "difficulty": "Intermediate",
+    "order": 12,
+    "simple_explanation": "A class is a blueprint for creating custom data structures that bundle data (attributes) and behavior (methods) together. Inside a class, `__init__` initializes new instances and `self` refers to the current instance.",
+    "real_world_analogy": "A class is like an architectural blueprint for a house: it defines rooms and doors, while each actual house built from that blueprint is an object.",
+    "syntax": "class ClassName:\n    def __init__(self, attr):\n        self.attr = attr",
+    "example_code": "class MentorBadge:\n    def __init__(self, title, points):\n        self.title = title\n        self.points = points\n\n    def summary(self):\n        return f\"{self.title} (+{self.points} pts)\"\n\nbadge = MentorBadge(\"First Program\", 50)\nprint(badge.summary())",
+    "expected_output": "First Program (+50 pts)",
+    "related_concepts": ["objects", "inheritance", "functions"],
+    "practice_exercise": {
+      "prompt": "Define a `Counter` class starting at `0` with an `increment()` method and print its `value` after calling `increment()` twice.",
+      "starter_code": "class Counter:\n    def __init__(self):\n        self.value = 0\n    def increment(self):\n        self.value += 1\n\nc = Counter()\nc.increment()\nc.increment()\nprint(c.value)",
+      "hint": "Store `self.value = 0` inside `__init__` and update `self.value += 1` inside `increment`."
+    }
+  },
+  {
+    "id": "objects",
+    "title": "Objects",
+    "category": "Object-Oriented Programming",
+    "difficulty": "Intermediate",
+    "order": 13,
+    "simple_explanation": "An object is a concrete instance created from a class. Multiple objects from the same class share the same methods and structure, yet each maintains its own independent state in memory.",
+    "real_world_analogy": "If `Student` is the class blueprint, then Dharshan (`DAS015035`) and another intern are two separate objects—each has their own name and score without overwriting the other.",
+    "syntax": "obj = ClassName(arg1, arg2)\nobj.method()",
+    "example_code": "class Learner:\n    def __init__(self, name, xp=0):\n        self.name = name\n        self.xp = xp\n\na = Learner(\"Dharshan\", 120)\nb = Learner(\"Asha\", 80)\nprint(a.name, a.xp, \"|\", b.name, b.xp)",
+    "expected_output": "Dharshan 120 | Asha 80",
+    "related_concepts": ["classes", "inheritance", "data-types"],
+    "practice_exercise": {
+      "prompt": "Create two `Learner` instances with different names and print whether they are the same object (`a is b`).",
+      "starter_code": "class Learner:\n    def __init__(self, name):\n        self.name = name\n\na = Learner(\"Alex\")\nb = Learner(\"Alex\")\nprint(a is b)",
+      "hint": "`a is b` checks object identity in memory and returns `False` for two separate instances."
+    }
+  },
+  {
+    "id": "inheritance",
+    "title": "Inheritance",
+    "category": "Object-Oriented Programming",
+    "difficulty": "Advanced",
+    "order": 14,
+    "simple_explanation": "Inheritance lets a child class (subclass) inherit attributes and methods from a parent class (superclass), customize them by overriding methods, and call parent logic via `super()`—promoting code reuse and clean hierarchies.",
+    "real_world_analogy": "A `ElectricCar` inherits wheels, steering, and speed from `Vehicle`, while adding battery capacity and overriding `refuel()` with charging.",
+    "syntax": "class Child(Parent):\n    def __init__(self, arg):\n        super().__init__(arg)",
+    "example_code": "class User:\n    def __init__(self, name):\n        self.name = name\n    def role(self):\n        return \"User\"\n\nclass Intern(User):\n    def role(self):\n        return f\"AI Intern: {self.name}\"\n\nprint(Intern(\"Dharshan M\").role())",
+    "expected_output": "AI Intern: Dharshan M",
+    "related_concepts": ["classes", "objects", "modules"],
+    "practice_exercise": {
+      "prompt": "Create a `Shape` base class with `area()` returning `0`, and a `Square(side)` subclass overriding `area()` to return `side * side`.",
+      "starter_code": "class Shape:\n    def area(self):\n        return 0\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side * self.side\n\nprint(Square(5).area())",
+      "hint": "Pass `(Shape)` in the `Square` class definition to inherit from `Shape`."
+    }
+  },
+  {
+    "id": "recursion",
+    "title": "Recursion",
+    "category": "Algorithms & Problem Solving",
+    "difficulty": "Advanced",
+    "order": 15,
+    "simple_explanation": "Recursion is a technique where a function calls itself on a smaller subproblem until it hits a base case (stopping condition). Without a valid base case, recursion runs infinitely and raises `RecursionError`.",
+    "real_world_analogy": "Recursion is like Russian nesting dolls (Matryoshka): you open a doll to find a smaller doll inside, repeating until you reach the tiniest solid doll (the base case).",
+    "syntax": "def solve(n):\n    if n <= 1:  # base case\n        return 1\n    return n * solve(n - 1)  # recursive step",
+    "example_code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(\"5! =\", factorial(5))",
+    "expected_output": "5! = 120",
+    "related_concepts": ["functions", "loops", "exception-handling"],
+    "practice_exercise": {
+      "prompt": "Write a recursive function `sum_down(n)` that returns `n + sum_down(n - 1)` with base case `n <= 0` returning `0`.",
+      "starter_code": "def sum_down(n):\n    if n <= 0:\n        return 0\n    return n + sum_down(n - 1)\n\nprint(sum_down(4))",
+      "hint": "Always test your base case `if n <= 0: return 0` first before the recursive call."
+    }
+  },
+  {
+    "id": "list-comprehensions",
+    "title": "List Comprehensions",
+    "category": "Algorithms & Problem Solving",
+    "difficulty": "Intermediate",
+    "order": 16,
+    "simple_explanation": "A list comprehension is a concise, Pythonic one-line syntax to transform and filter items from an iterable into a new list, often replacing multi-line `for` + `.append()` loops.",
+    "real_world_analogy": "Instead of picking apples one by one, washing each, and placing them into a new basket manually, a list comprehension acts like a sorting chute that filters and packs them in a single pass.",
+    "syntax": "[expression for item in iterable if condition]",
+    "example_code": "numbers = [1, 2, 3, 4, 5, 6]\neven_squares = [n ** 2 for n in numbers if n % 2 == 0]\nprint(even_squares)",
+    "expected_output": "[4, 16, 36]",
+    "related_concepts": ["lists", "loops", "functions"],
+    "practice_exercise": {
+      "prompt": "Use a list comprehension to extract words longer than 3 letters from `['ai', 'code', 'ml', 'python']`.",
+      "starter_code": "words = [\"ai\", \"code\", \"ml\", \"python\"]\nlong_words = [w for w in words if len(w) > 3]\nprint(long_words)",
+      "hint": "Place `if len(w) > 3` at the end of the comprehension."
+    }
+  }
+]

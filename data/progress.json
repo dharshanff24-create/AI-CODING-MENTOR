@@ -1,0 +1,96 @@
+{
+  "DAS015035": {
+    "student_id": "DAS015035",
+    "total_sessions": 1,
+    "concepts_completed": [],
+    "problems_attempted": 1,
+    "problems_solved_ids": [
+      "prob-sum-even"
+    ],
+    "problem_attempts_by_id": {
+      "prob-sum-even": 1
+    },
+    "total_score": 47,
+    "streak_days": 1,
+    "last_active_date": "2026-12-02",
+    "code_analyses_count": 1,
+    "errors_fixed_count": 1,
+    "reviews_completed_count": 1,
+    "last_review_score": 92,
+    "badges": [
+      {
+        "id": "first-program",
+        "title": "First Program",
+        "description": "Completed your first code analysis or solved your first problem.",
+        "icon": "rocket",
+        "unlocked_at": "2026-12-02 14:00"
+      },
+      {
+        "id": "clean-code-advocate",
+        "title": "Clean Code Advocate",
+        "description": "Achieved a Code Review quality score of 85 or higher.",
+        "icon": "sparkles",
+        "unlocked_at": "2026-12-02 14:01"
+      }
+    ],
+    "recent_activities": [
+      {
+        "timestamp": "2026-12-02 14:03",
+        "module": "Profile",
+        "action": "Updated learning preferences and student profile",
+        "points": 0
+      },
+      {
+        "timestamp": "2026-12-02 14:02",
+        "module": "Practice Arena",
+        "action": "Solved: Sum of Even Numbers (Beginner)",
+        "points": 20
+      },
+      {
+        "timestamp": "2026-12-02 14:01",
+        "module": "Code Suggestions",
+        "action": "Generated 4 code improvement(s)",
+        "points": 5
+      },
+      {
+        "timestamp": "2026-12-02 14:01",
+        "module": "Code Review",
+        "action": "Reviewed Python code (Quality Score: 92/100)",
+        "points": 10
+      },
+      {
+        "timestamp": "2026-12-02 14:00",
+        "module": "Interactive Debugger",
+        "action": "Ran interactive debugging inspection & trace",
+        "points": 5
+      },
+      {
+        "timestamp": "2026-12-02 14:00",
+        "module": "Code Explainer",
+        "action": "Analyzed Python code (11 lines)",
+        "points": 5
+      },
+      {
+        "timestamp": "2026-12-02 13:59",
+        "module": "AI Mentor Chat",
+        "action": "Asked mentor about: List vs Tuple vs Set vs Dictionary",
+        "points": 2
+      },
+      {
+        "timestamp": "2026-12-02 13:38",
+        "module": "System",
+        "action": "Initialized AI Coding Mentor Guide workspace (AI-LT-005)",
+        "points": 0
+      }
+    ],
+    "daily_activity": [
+      {
+        "date": "2026-12-02",
+        "sessions": 1,
+        "points": 47,
+        "actions": 8
+      }
+    ],
+    "chat_history": []
+  }
+}

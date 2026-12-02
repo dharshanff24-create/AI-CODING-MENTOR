@@ -1,0 +1,279 @@
+[
+  {
+    "id": "prob-sum-even",
+    "title": "Sum of Even Numbers",
+    "difficulty": "Beginner",
+    "category": "Loops & Lists",
+    "points": 20,
+    "description": "Write a function `sum_even(numbers)` that takes a list of integers and returns the sum of all even numbers in the list.",
+    "function_name": "sum_even",
+    "starter_code": "def sum_even(numbers):\n    # Return the sum of even integers in numbers\n    total = 0\n    for num in numbers:\n        if num % 2 == 0:\n            total += num\n    return total\n",
+    "hint": "Use the modulo operator `num % 2 == 0` inside a `for` loop (or a generator with `sum()`).",
+    "sample_input": "[1, 2, 3, 4, 6]",
+    "sample_output": "12",
+    "test_cases": [
+      {"args": [[1, 2, 3, 4, 6]], "expected": 12},
+      {"args": [[1, 3, 5]], "expected": 0},
+      {"args": [[-2, 0, 8, 7]], "expected": 6},
+      {"args": [[]], "expected": 0}
+    ]
+  },
+  {
+    "id": "prob-count-vowels",
+    "title": "Count Vowels in String",
+    "difficulty": "Beginner",
+    "category": "Strings & Loops",
+    "points": 20,
+    "description": "Write a function `count_vowels(text)` that returns the total number of vowels (`a, e, i, o, u`, case-insensitive) in the input string.",
+    "function_name": "count_vowels",
+    "starter_code": "def count_vowels(text):\n    # Count a, e, i, o, u regardless of case\n    pass\n",
+    "hint": "Convert characters with `.lower()` and check `ch in 'aeiou'`.",
+    "sample_input": "\"Data Alcott\"",
+    "sample_output": "4",
+    "test_cases": [
+      {"args": ["Data Alcott"], "expected": 4},
+      {"args": ["Python"], "expected": 1},
+      {"args": ["AEIOU"], "expected": 5},
+      {"args": ["rhythm"], "expected": 0}
+    ]
+  },
+  {
+    "id": "prob-find-max",
+    "title": "Find Maximum Without max()",
+    "difficulty": "Beginner",
+    "category": "Lists & Conditionals",
+    "points": 20,
+    "description": "Write a function `find_max(nums)` that returns the largest number in a non-empty list of numbers. If the list is empty, return `None`.",
+    "function_name": "find_max",
+    "starter_code": "def find_max(nums):\n    if not nums:\n        return None\n    # Track largest value\n    pass\n",
+    "hint": "Initialize `largest = nums[0]` and loop through `nums[1:]` updating `largest` whenever `n > largest`.",
+    "sample_input": "[12, 45, 7, 89, 23]",
+    "sample_output": "89",
+    "test_cases": [
+      {"args": [[12, 45, 7, 89, 23]], "expected": 89},
+      {"args": [[-10, -3, -25]], "expected": -3},
+      {"args": [[42]], "expected": 42},
+      {"args": [[]], "expected": null}
+    ]
+  },
+  {
+    "id": "prob-reverse-words",
+    "title": "Reverse Word Order",
+    "difficulty": "Beginner",
+    "category": "Strings & Lists",
+    "points": 25,
+    "description": "Write a function `reverse_words(sentence)` that reverses the order of words in a sentence separated by spaces (ignoring leading/trailing extra spaces).",
+    "function_name": "reverse_words",
+    "starter_code": "def reverse_words(sentence):\n    # Split sentence into words and reverse their order\n    pass\n",
+    "hint": "`sentence.split()` splits on whitespace automatically, then use `[::-1]` and `' '.join(...)`.",
+    "sample_input": "\"AI Coding Mentor\"",
+    "sample_output": "\"Mentor Coding AI\"",
+    "test_cases": [
+      {"args": ["AI Coding Mentor"], "expected": "Mentor Coding AI"},
+      {"args": ["  hello   world  "], "expected": "world hello"},
+      {"args": ["Python"], "expected": "Python"},
+      {"args": [""], "expected": ""}
+    ]
+  },
+  {
+    "id": "prob-fizzbuzz-list",
+    "title": "FizzBuzz Sequence",
+    "difficulty": "Beginner",
+    "category": "Control Flow",
+    "points": 25,
+    "description": "Write a function `fizzbuzz(n)` that returns a list from `1` to `n`: multiples of 3 become `'Fizz'`, multiples of 5 become `'Buzz'`, multiples of both become `'FizzBuzz'`, and other numbers stay integers.",
+    "function_name": "fizzbuzz",
+    "starter_code": "def fizzbuzz(n):\n    result = []\n    # Loop from 1 to n inclusive\n    return result\n",
+    "hint": "Check divisibility by 15 (`i % 3 == 0 and i % 5 == 0`) BEFORE checking 3 or 5 alone.",
+    "sample_input": "5",
+    "sample_output": "[1, 2, 'Fizz', 4, 'Buzz']",
+    "test_cases": [
+      {"args": [5], "expected": [1, 2, "Fizz", 4, "Buzz"]},
+      {"args": [15], "expected": [1, 2, "Fizz", 4, "Buzz", "Fizz", 7, 8, "Fizz", "Buzz", 11, "Fizz", 13, 14, "FizzBuzz"]},
+      {"args": [1], "expected": [1]}
+    ]
+  },
+  {
+    "id": "prob-word-freq",
+    "title": "Word Frequency Counter",
+    "difficulty": "Intermediate",
+    "category": "Dictionaries",
+    "points": 35,
+    "description": "Write a function `word_frequency(text)` that returns a dictionary mapping each lowercase word to how many times it appears in `text`.",
+    "function_name": "word_frequency",
+    "starter_code": "def word_frequency(text):\n    counts = {}\n    # Split lowercase text and count occurrences\n    return counts\n",
+    "hint": "Use `text.lower().split()` and `counts[w] = counts.get(w, 0) + 1`.",
+    "sample_input": "\"Code learn code grow\"",
+    "sample_output": "{\"code\": 2, \"learn\": 1, \"grow\": 1}",
+    "test_cases": [
+      {"args": ["Code learn code grow"], "expected": {"code": 2, "learn": 1, "grow": 1}},
+      {"args": ["ai ml ai"], "expected": {"ai": 2, "ml": 1}},
+      {"args": [""], "expected": {}}
+    ]
+  },
+  {
+    "id": "prob-unique-ordered",
+    "title": "Deduplicate Preserving Order",
+    "difficulty": "Intermediate",
+    "category": "Sets & Lists",
+    "points": 35,
+    "description": "Write a function `unique_ordered(items)` that removes duplicate items from a list while preserving the original first-seen order.",
+    "function_name": "unique_ordered",
+    "starter_code": "def unique_ordered(items):\n    seen = set()\n    result = []\n    # Keep items not yet in seen\n    return result\n",
+    "hint": "Track already-seen items in a `set` for O(1) lookups while appending new items to `result`.",
+    "sample_input": "[3, 1, 2, 3, 2, 4]",
+    "sample_output": "[3, 1, 2, 4]",
+    "test_cases": [
+      {"args": [[3, 1, 2, 3, 2, 4]], "expected": [3, 1, 2, 4]},
+      {"args": [["a", "b", "a", "c"]], "expected": ["a", "b", "c"]},
+      {"args": [[]], "expected": []}
+    ]
+  },
+  {
+    "id": "prob-palindrome-clean",
+    "title": "Alphanumeric Palindrome Check",
+    "difficulty": "Intermediate",
+    "category": "Strings",
+    "points": 35,
+    "description": "Write a function `is_palindrome(text)` that returns `True` if `text` reads the same forwards and backwards after ignoring spaces, punctuation, and letter casing.",
+    "function_name": "is_palindrome",
+    "starter_code": "def is_palindrome(text):\n    # Filter alphanumeric characters and compare with reverse\n    pass\n",
+    "hint": "Build `cleaned = ''.join(ch.lower() for ch in text if ch.isalnum())` and check `cleaned == cleaned[::-1]`.",
+    "sample_input": "\"A man, a plan, a canal: Panama\"",
+    "sample_output": "True",
+    "test_cases": [
+      {"args": ["A man, a plan, a canal: Panama"], "expected": true},
+      {"args": ["RaceCar"], "expected": true},
+      {"args": ["Python"], "expected": false},
+      {"args": [""], "expected": true}
+    ]
+  },
+  {
+    "id": "prob-two-sum",
+    "title": "Two Sum Indices",
+    "difficulty": "Intermediate",
+    "category": "Dictionaries & Algorithms",
+    "points": 40,
+    "description": "Write a function `two_sum(nums, target)` that returns a list of two distinct indices `[i, j]` (with `i < j`) whose values add up to `target`, or `[]` if no pair exists.",
+    "function_name": "two_sum",
+    "starter_code": "def two_sum(nums, target):\n    seen = {}\n    # Map value -> index while scanning nums\n    return []\n",
+    "hint": "For each `(idx, val)`, check if `target - val` is already in `seen`. If so, return `[seen[target - val], idx]`.",
+    "sample_input": "[2, 7, 11, 15], 9",
+    "sample_output": "[0, 1]",
+    "test_cases": [
+      {"args": [[2, 7, 11, 15], 9], "expected": [0, 1]},
+      {"args": [[3, 2, 4], 6], "expected": [1, 2]},
+      {"args": [[1, 2, 3], 10], "expected": []}
+    ]
+  },
+  {
+    "id": "prob-safe-divide-list",
+    "title": "Safe Batch Division",
+    "difficulty": "Intermediate",
+    "category": "Exception Handling",
+    "points": 40,
+    "description": "Write a function `safe_divide_pairs(pairs)` that receives a list of `[a, b]` pairs and returns a list of `round(a / b, 2)` results, using `None` whenever `b` is zero or inputs are invalid.",
+    "function_name": "safe_divide_pairs",
+    "starter_code": "def safe_divide_pairs(pairs):\n    results = []\n    for a, b in pairs:\n        # Use try/except for ZeroDivisionError and TypeError\n        pass\n    return results\n",
+    "hint": "Catch `(ZeroDivisionError, TypeError)` in a `try/except` block and append `None` on failure.",
+    "sample_input": "[[10, 2], [5, 0], [7, 2]]",
+    "sample_output": "[5.0, None, 3.5]",
+    "test_cases": [
+      {"args": [[[10, 2], [5, 0], [7, 2]]], "expected": [5.0, null, 3.5]},
+      {"args": [[[9, 3], [1, "x"]]], "expected": [3.0, null]},
+      {"args": [[]], "expected": []}
+    ]
+  },
+  {
+    "id": "prob-fibonacci-memo",
+    "title": "Nth Fibonacci Number",
+    "difficulty": "Advanced",
+    "category": "Recursion & DP",
+    "points": 50,
+    "description": "Write a function `fibonacci(n)` that returns the `n`-th Fibonacci number where `fibonacci(0) == 0`, `fibonacci(1) == 1`, and `fibonacci(n) == fibonacci(n-1) + fibonacci(n-2)`. Must efficiently handle `n` up to `35`.",
+    "function_name": "fibonacci",
+    "starter_code": "def fibonacci(n, memo=None):\n    # Use memoization or iteration so n=35 runs fast\n    pass\n",
+    "hint": "Pass a `memo` dict (initialized inside the function if `None`) or iterate `a, b = b, a + b`.",
+    "sample_input": "10",
+    "sample_output": "55",
+    "test_cases": [
+      {"args": [0], "expected": 0},
+      {"args": [1], "expected": 1},
+      {"args": [10], "expected": 55},
+      {"args": [30], "expected": 832040}
+    ]
+  },
+  {
+    "id": "prob-flatten-nested",
+    "title": "Flatten Nested Lists",
+    "difficulty": "Advanced",
+    "category": "Recursion",
+    "points": 50,
+    "description": "Write a recursive function `flatten(nested)` that flattens arbitrarily nested lists of integers into a single flat list.",
+    "function_name": "flatten",
+    "starter_code": "def flatten(nested):\n    result = []\n    # Check isinstance(item, list) and recurse\n    return result\n",
+    "hint": "Loop over `nested`: if `isinstance(item, list)`, call `result.extend(flatten(item))`; otherwise `result.append(item)`.",
+    "sample_input": "[1, [2, [3, 4], 5], 6]",
+    "sample_output": "[1, 2, 3, 4, 5, 6]",
+    "test_cases": [
+      {"args": [[1, [2, [3, 4], 5], 6]], "expected": [1, 2, 3, 4, 5, 6]},
+      {"args": [[[[1]], 2]], "expected": [1, 2]},
+      {"args": [[]], "expected": []}
+    ]
+  },
+  {
+    "id": "prob-valid-brackets",
+    "title": "Balanced Brackets Validator",
+    "difficulty": "Advanced",
+    "category": "Stacks & Algorithms",
+    "points": 55,
+    "description": "Write a function `is_balanced(expr)` that checks whether all brackets `()`, `[]`, `{}` in a string are properly opened and closed in the correct nested order (ignore other characters).",
+    "function_name": "is_balanced",
+    "starter_code": "def is_balanced(expr):\n    stack = []\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    # Push opening brackets, pop and verify closing brackets\n    pass\n",
+    "hint": "Use a list as a stack. Return `False` if a closing bracket doesn't match `stack.pop()` or if `stack` isn't empty at the end.",
+    "sample_input": "\"def f(x): return [x[0], (1 + 2)]\"",
+    "sample_output": "True",
+    "test_cases": [
+      {"args": ["def f(x): return [x[0], (1 + 2)]"], "expected": true},
+      {"args": ["([)]"], "expected": false},
+      {"args": ["((("], "expected": false},
+      {"args": ["{a: [1, (2)]}"], "expected": true}
+    ]
+  },
+  {
+    "id": "prob-group-anagrams",
+    "title": "Group Anagrams",
+    "difficulty": "Advanced",
+    "category": "Dictionaries & Sorting",
+    "points": 55,
+    "description": "Write a function `group_anagrams(words)` that groups anagram words together. Return a list of groups sorted alphabetically inside each group, and groups sorted by their first word.",
+    "function_name": "group_anagrams",
+    "starter_code": "def group_anagrams(words):\n    groups = {}\n    # Key by ''.join(sorted(word))\n    pass\n",
+    "hint": "Group words using `''.join(sorted(w))` as the dictionary key, then sort each group and sort the outer list.",
+    "sample_input": "[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]",
+    "sample_output": "[[\"ate\", \"eat\", \"tea\"], [\"bat\"], [\"nat\", \"tan\"]]",
+    "test_cases": [
+      {"args": [["eat", "tea", "tan", "ate", "nat", "bat"]], "expected": [["ate", "eat", "tea"], ["bat"], ["nat", "tan"]]},
+      {"args": [["listen", "silent", "hello"]], "expected": [["hello"], ["listen", "silent"]]},
+      {"args": [[]], "expected": []}
+    ]
+  },
+  {
+    "id": "prob-matrix-transpose",
+    "title": "Matrix Transpose",
+    "difficulty": "Advanced",
+    "category": "Comprehensions & Algorithms",
+    "points": 50,
+    "description": "Write a function `transpose(matrix)` that returns the transpose of a 2D list (rows become columns). Return `[]` for an empty matrix.",
+    "function_name": "transpose",
+    "starter_code": "def transpose(matrix):\n    if not matrix:\n        return []\n    # Swap rows and columns\n    pass\n",
+    "hint": "You can use `[list(row) for row in zip(*matrix)]` or nested comprehensions over column indices.",
+    "sample_input": "[[1, 2, 3], [4, 5, 6]]",
+    "sample_output": "[[1, 4], [2, 5], [3, 6]]",
+    "test_cases": [
+      {"args": [[[1, 2, 3], [4, 5, 6]]], "expected": [[1, 4], [2, 5], [3, 6]]},
+      {"args": [[[1, 2], [3, 4]]], "expected": [[1, 3], [2, 4]]},
+      {"args": [[]], "expected": []}
+    ]
+  }
+]

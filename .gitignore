@@ -1,0 +1,21 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment secrets (do not commit API keys)
+.env
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Archives
+*.zip

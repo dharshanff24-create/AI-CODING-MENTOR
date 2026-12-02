@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · AI Coding Mentor Guide{% endblock %}
+{% block page_heading %}Learning Dashboard{% endblock %}
+{% block page_subheading %}Welcome back, {{ summary.profile.name }} ({{ summary.profile.student_id }}){% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+  <div>
+    <div class="hero-badges">
+      <span class="pill pill-purple">{{ summary.level.level_title }}</span>
+      <span class="pill pill-cyan">ID: {{ summary.profile.student_id }}</span>
+      <span class="pill pill-emerald">Path: {{ recs.predicted_path }}</span>
+      <span class="pill pill-amber">Streak: {{ summary.metrics.streak_days }} day(s)</span>
+    </div>
+    <h2 style="margin: 4px 0 6px; font-size: 1.5rem;">Welcome back, {{ summary.profile.name }}!</h2>
+    <p style="margin: 0; color: var(--text-secondary); max-width: 680px; font-size: 0.92rem;">
+      Your personalized AI Coding Mentor at <strong>{{ internship.company }}</strong> ({{ internship.task_id }}).
+      Analyze Python AST structure, debug errors, practice safely, and track your real-time Data Science &amp; Python mastery.
+    </p>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-secondary" id="btn-new-session">+ Log New Session</button>
+    <a href="{{ url_for('practice_page') }}" class="btn btn-primary">Solve a Challenge</a>
+  </div>
+</section>
+
+<section class="grid-4 mt-20">
+  <div class="card stat-card">
+    <div class="stat-label">Total Learning Sessions</div>
+    <div class="stat-value" id="dash-sessions">{{ summary.metrics.total_sessions }}</div>
+    <div class="stat-foot">Active streak: {{ summary.metrics.streak_days }} day(s)</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Concepts Completed</div>
+    <div class="stat-value">{{ summary.metrics.concepts_completed }} / {{ summary.metrics.total_concepts }}</div>
+    <div class="progress-track mt-16" style="margin-top:8px;">
+      <div class="progress-fill" style="width: {{ summary.metrics.concept_completion_pct }}%;"></div>
+    </div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Problems Solved</div>
+    <div class="stat-value">{{ summary.metrics.problems_solved }} / {{ summary.metrics.total_problems }}</div>
+    <div class="stat-foot">Attempts: {{ summary.metrics.problems_attempted }} ({{ summary.metrics.accuracy_pct }}% accuracy)</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Current Learning Score</div>
+    <div class="stat-value" style="color: var(--accent-cyan);">{{ summary.metrics.total_score }} XP</div>
+    <div class="stat-foot">Next milestone: {{ summary.level.next_threshold }} XP</div>
+  </div>
+</section>
+
+<section class="grid-sidebar-split mt-20">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Learning Progress &amp; Activity Trend</h3>
+        <p class="card-subtitle">Daily points earned and workbench actions recorded in JSON storage</p>
+      </div>
+      <a href="{{ url_for('progress_page') }}" class="btn btn-secondary btn-sm">Full Analytics</a>
+    </div>
+    <div style="height: 270px;">
+      <canvas id="dashProgressChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recommended Next Topics</h3>
+        <p class="card-subtitle">Ranked by Scikit-learn ({{ recs.predicted_path }} path)</p>
+      </div>
+      <a href="{{ url_for('guidance_page') }}" class="btn btn-secondary btn-sm">Customize</a>
+    </div>
+    <div class="list-stack">
+      {% if recs.recommended_concepts %}
+        {% for item in recs.recommended_concepts %}
+          <a href="{{ url_for('concepts_page') }}?q={{ item.title|urlencode }}" class="list-item">
+            <div>
+              <div style="font-weight: 600; font-size: 0.92rem;">{{ item.title }}</div>
+              <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ item.reason }}</div>
+            </div>
+            <span class="pill pill-purple">{{ item.difficulty }}</span>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-success">All library concepts completed! Try Advanced Practice challenges.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="grid-sidebar-split mt-20">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Quick Access to All Mentor Modules</h3>
+    </div>
+    <div class="grid-3">
+      <a href="{{ url_for('explain_page') }}" class="quick-link-card">
+        <span class="pill pill-purple" style="width:fit-content;">AST Analysis</span>
+        <strong>Code Explainer</strong>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">Line-by-line Python breakdown &amp; concept tagging</span>
+      </a>
+      <a href="{{ url_for('errors_page') }}" class="quick-link-card">
+        <span class="pill pill-rose" style="width:fit-content;">Diagnostics</span>
+        <strong>Error Detector</strong>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">Detect syntax, indentation, &amp; undefined names</span>
+      </a>
+      <a href="{{ url_for('debug_page') }}" class="quick-link-card">
+        <span class="pill pill-cyan" style="width:fit-content;">Step Trace</span>
+        <strong>Interactive Debugger</strong>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">Before/after fixes &amp; safe execution trace</span>
+      </a>
+      <a href="{{ url_for('review_page') }}" class="quick-link-card">
+        <span class="pill pill-emerald" style="width:fit-content;">Score / 100</span>
+        <strong>Code Review &amp; Improve</strong>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">PEP 8 quality scoring &amp; side-by-side refactors</span>
+      </a>
+      <a href="{{ url_for('concepts_page') }}" class="quick-link-card">
+        <span class="pill pill-amber" style="width:fit-content;">16 Topics</span>
+        <strong>Concept Library</strong>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">Analogies, syntax, outputs &amp; exercises</span>
+      </a>
+      <a href="{{ url_for('chatbot_page') }}" class="quick-link-card">
+        <span class="pill pill-purple" style="width:fit-content;">NLP Mentor</span>
+        <strong>AI Mentor Chatbot</strong>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">Ask Python questions &amp; debug snippets</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recent Activities</h3>
+      <span class="pill pill-cyan">{{ summary.unlocked_badges_count }} Badge(s)</span>
+    </div>
+    <div class="list-stack" style="max-height: 290px; overflow-y: auto;">
+      {% for act in summary.recent_activities[:8] %}
+        <div class="list-item">
+          <div>
+            <div style="font-size: 0.85rem; font-weight: 600;">{{ act.action }}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted);">{{ act.module }} · {{ act.timestamp }}</div>
+          </div>
+          {% if act.points > 0 %}
+            <span class="pill pill-emerald">+{{ act.points }} XP</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const daily = {{ summary.charts.daily | tojson }};
+  const ctx = document.getElementById("dashProgressChart");
+  if (ctx && typeof Chart !== "undefined") {
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: daily.labels.length ? daily.labels : ["Today"],
+        datasets: [
+          {
+            label: "Points Earned (XP)",
+            data: daily.points.length ? daily.points : [0],
+            borderColor: "#8b5cf6",
+            backgroundColor: "rgba(139, 92, 246, 0.22)",
+            fill: true,
+            tension: 0.35
+          },
+          {
+            label: "Learning Actions",
+            data: daily.actions.length ? daily.actions : [1],
+            borderColor: "#22d3ee",
+            backgroundColor: "rgba(34, 211, 238, 0.12)",
+            fill: false,
+            tension: 0.35
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "#cbd5e1" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+          y: { beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+        }
+      }
+    });
+  }
+
+  document.getElementById("btn-new-session")?.addEventListener("click", async () => {
+    const res = await MentorUI.postJson("/api/progress/session", {});
+    if (res.ok && res.data.ok) {
+      document.getElementById("dash-sessions").textContent = res.data.total_sessions;
+      MentorUI.showToast(`Session logged! Total sessions: ${res.data.total_sessions}`, "success");
+    }
+  });
+})();
+</script>
+{% endblock %}

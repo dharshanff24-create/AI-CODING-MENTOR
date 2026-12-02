@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Concept Library · AI Coding Mentor{% endblock %}
+{% block page_heading %}Python Concept Learning Library{% endblock %}
+{% block page_subheading %}Interactive explanations, real-world analogies, expected outputs &amp; practice exercises{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="grid-3">
+    <div>
+      <label class="field-label" for="concept-search">Search Concepts</label>
+      <input type="text" id="concept-search" placeholder="Search variables, recursion, OOP..." value="{{ request.args.get('q', '') }}" />
+    </div>
+    <div>
+      <label class="field-label" for="concept-category">Category Filter</label>
+      <select id="concept-category">
+        <option value="All">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="field-label" for="concept-difficulty">Difficulty Filter</label>
+      <select id="concept-difficulty">
+        <option value="All">All Levels</option>
+        {% for diff in difficulties %}
+          <option value="{{ diff }}">{{ diff }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="grid-sidebar-split mt-20">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Concepts (<span id="concepts-count">0</span>)</h3>
+      <span class="pill pill-emerald" id="completed-count-pill">{{ completed_ids|length }} Completed</span>
+    </div>
+    <div id="concepts-list" class="list-stack" style="max-height: 620px; overflow-y: auto;"></div>
+  </div>
+
+  <div class="card" id="concept-detail-card">
+    <div id="concept-detail-empty" class="alert alert-info">
+      Select any concept from the list to inspect its explanation, real-world analogy, syntax, example output, and exercise.
+    </div>
+    <div id="concept-detail-body" style="display:none;">
+      <div class="card-header">
+        <div>
+          <div class="hero-badges" id="detail-badges"></div>
+          <h2 id="detail-title" style="margin:4px 0 0;"></h2>
+        </div>
+        <button class="btn btn-emerald btn-sm" id="btn-mark-complete">Mark Completed (+15 XP)</button>
+      </div>
+
+      <h4>Simple Explanation</h4>
+      <p id="detail-explanation" style="color:var(--text-secondary);"></p>
+
+      <h4>Real-World Analogy</h4>
+      <div class="alert alert-info" id="detail-analogy"></div>
+
+      <h4>Syntax</h4>
+      <pre class="code-block" id="detail-syntax"></pre>
+
+      <h4 class="mt-16">Python Example &amp; Expected Output</h4>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Example Code</label>
+          <pre class="code-block" id="detail-example"></pre>
+        </div>
+        <div>
+          <label class="field-label">Expected Output</label>
+          <pre class="code-block" id="detail-output"></pre>
+        </div>
+      </div>
+
+      <h4 class="mt-16">Related Concepts</h4>
+      <div id="detail-related" class="toolbar"></div>
+
+      <h4 class="mt-16">Practice Exercise</h4>
+      <div class="list-item" style="flex-direction:column;">
+        <div id="detail-exercise-prompt" style="font-weight:600;"></div>
+        <div style="font-size:0.82rem;color:var(--accent-amber);" id="detail-exercise-hint"></div>
+        <pre class="code-block" style="width:100%;" id="detail-exercise-starter"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  let currentConcepts = [];
+  let completedSet = new Set({{ completed_ids | tojson }});
+  let selectedId = null;
+
+  async function fetchConcepts() {
+    const q = document.getElementById("concept-search").value;
+    const category = document.getElementById("concept-category").value;
+    const difficulty = document.getElementById("concept-difficulty").value;
+    const url = `/api/concepts?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&difficulty=${encodeURIComponent(difficulty)}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    currentConcepts = data.concepts || [];
+    completedSet = new Set(data.completed_ids || []);
+    renderList();
+    if (currentConcepts.length > 0 && (!selectedId || !currentConcepts.some(c => c.id === selectedId))) {
+      selectConcept(currentConcepts[0].id);
+    }
+  }
+
+  function renderList() {
+    document.getElementById("concepts-count").textContent = currentConcepts.length;
+    document.getElementById("completed-count-pill").textContent = `${completedSet.size} Completed`;
+    const list = document.getElementById("concepts-list");
+    if (currentConcepts.length === 0) {
+      list.innerHTML = `<div class="alert alert-warning">No concepts match your search filter.</div>`;
+      return;
+    }
+    list.innerHTML = currentConcepts.map(c => {
+      const done = completedSet.has(c.id);
+      const isSelected = c.id === selectedId;
+      return `
+        <button type="button" class="list-item" onclick="window.__selectConcept('${c.id}')" style="text-align:left;cursor:pointer;border-color:${isSelected ? 'var(--accent-purple)' : 'rgba(148,163,184,0.14)'};">
+          <div>
+            <div style="font-weight:700;font-size:0.92rem;color:var(--text-primary);">${MentorUI.escapeHtml(c.title)}</div>
+            <div style="font-size:0.76rem;color:var(--text-secondary);">${MentorUI.escapeHtml(c.category)}</div>
+          </div>
+          <div class="toolbar">
+            <span class="pill pill-purple">${MentorUI.escapeHtml(c.difficulty)}</span>
+            ${done ? '<span class="pill pill-emerald">Done</span>' : ''}
+          </div>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function selectConcept(id) {
+    selectedId = id;
+    const c = currentConcepts.find(item => item.id === id);
+    if (!c) return;
+    renderList();
+    document.getElementById("concept-detail-empty").style.display = "none";
+    document.getElementById("concept-detail-body").style.display = "block";
+    document.getElementById("detail-title").textContent = c.title;
+    document.getElementById("detail-badges").innerHTML = `
+      <span class="pill pill-purple">${MentorUI.escapeHtml(c.category)}</span>
+      <span class="pill pill-cyan">${MentorUI.escapeHtml(c.difficulty)}</span>
+    `;
+    document.getElementById("detail-explanation").innerHTML = MentorUI.formatMarkdownLite(c.simple_explanation);
+    document.getElementById("detail-analogy").innerHTML = MentorUI.formatMarkdownLite(c.real_world_analogy);
+    document.getElementById("detail-syntax").textContent = c.syntax;
+    document.getElementById("detail-example").textContent = c.example_code;
+    document.getElementById("detail-output").textContent = c.expected_output;
+    document.getElementById("detail-related").innerHTML = (c.related_concepts || []).map(rel =>
+      `<span class="pill pill-amber">${MentorUI.escapeHtml(rel)}</span>`
+    ).join("");
+    document.getElementById("detail-exercise-prompt").innerHTML = MentorUI.formatMarkdownLite(c.practice_exercise.prompt);
+    document.getElementById("detail-exercise-hint").innerHTML = `Hint: ${MentorUI.formatMarkdownLite(c.practice_exercise.hint)}`;
+    document.getElementById("detail-exercise-starter").textContent = c.practice_exercise.starter_code;
+
+    const btn = document.getElementById("btn-mark-complete");
+    if (completedSet.has(c.id)) {
+      btn.textContent = "Completed";
+      btn.disabled = true;
+    } else {
+      btn.textContent = "Mark Completed (+15 XP)";
+      btn.disabled = false;
+    }
+  }
+
+  window.__selectConcept = selectConcept;
+
+  document.getElementById("btn-mark-complete").addEventListener("click", async () => {
+    if (!selectedId) return;
+    const res = await MentorUI.postJson(`/api/concepts/${selectedId}/complete`, {});
+    if (res.ok && res.data.ok) {
+      completedSet.add(selectedId);
+      MentorUI.updateTopbarScore(res.data.total_score);
+      MentorUI.notifyBadges(res.data.new_badges);
+      MentorUI.showToast(
+        res.data.already_completed ? "Concept already completed." : `Concept completed! +${res.data.points_awarded} XP earned.`,
+        "success"
+      );
+      selectConcept(selectedId);
+    }
+  });
+
+  ["concept-search", "concept-category", "concept-difficulty"].forEach(id => {
+    document.getElementById(id).addEventListener("input", fetchConcepts);
+    document.getElementById(id).addEventListener("change", fetchConcepts);
+  });
+
+  fetchConcepts();
+})();
+</script>
+{% endblock %}

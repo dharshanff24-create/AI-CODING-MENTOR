@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Personalized Learning Path · AI Coding Mentor{% endblock %}
+{% block page_heading %}Personalized Learning Guidance{% endblock %}
+{% block page_subheading %}Scikit-learn competency classification &amp; TF-IDF concept recommendation{% endblock %}
+
+{% block content %}
+<div class="grid-sidebar-split">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Your Experience &amp; Learning Profile</h3>
+      <span class="pill pill-cyan" id="rec-path-pill">Predicted Path: {{ recs.predicted_path }}</span>
+    </div>
+
+    <form id="guidance-form" class="list-stack">
+      <div>
+        <label class="field-label" for="exp-level">Programming Experience</label>
+        <select id="exp-level">
+          {% for opt in [
+            "Complete Beginner (0-3 months)",
+            "Some Experience (3-12 months)",
+            "Intermediate (1-2 years)",
+            "Advanced (2+ years)"
+          ] %}
+            <option value="{{ opt }}" {% if profile.experience_level == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="skill-level">Preferred Skill Level</label>
+        <select id="skill-level">
+          {% for lvl in ["Beginner", "Intermediate", "Advanced"] %}
+            <option value="{{ lvl }}" {% if profile.skill_level == lvl %}selected{% endif %}>{{ lvl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="learning-goal">Primary Learning Focus</label>
+        <select id="learning-goal">
+          {% for goal in [
+            "Data Science & Python Mastery",
+            "Python Fundamentals & Problem Solving",
+            "Object-Oriented Programming & Clean Code",
+            "Algorithms, Recursion & Interview Prep"
+          ] %}
+            <option value="{{ goal }}" {% if profile.learning_goal == goal %}selected{% endif %}>{{ goal }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Update Profile &amp; Recompute Path</button>
+    </form>
+
+    <div class="alert alert-info mt-16">
+      <strong>Transparent ML Model:</strong> {{ recs.model_info.algorithm }}
+      <br><small>Trained on {{ recs.model_info.training_samples }} curated learner competency profiles combined with your live concept &amp; practice ratios.</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recommended Path &amp; Confidence</h3>
+    </div>
+    <div id="path-confidence" class="list-stack">
+      {% for cls_name, pct in recs.confidence.items() %}
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:4px;">
+            <span>{{ cls_name }} Track</span>
+            <strong>{{ pct }}%</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:{{ pct }}%;"></div></div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <h4 class="mt-20">Actionable Roadmap</h4>
+    <div id="path-roadmap" class="list-stack">
+      {% for step in recs.learning_roadmap %}
+        <div class="list-item">{{ step }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 mt-20">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Next Recommended Concepts</h3>
+    </div>
+    <div id="rec-concepts-list" class="list-stack">
+      {% for c in recs.recommended_concepts %}
+        <a href="{{ url_for('concepts_page') }}?q={{ c.title|urlencode }}" class="list-item">
+          <div>
+            <strong>{{ c.title }}</strong>
+            <div style="font-size:0.8rem;color:var(--text-secondary);">{{ c.reason }}</div>
+          </div>
+          <span class="pill pill-purple">{{ c.match_score }}% match</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recommended Practice Problems</h3>
+    </div>
+    <div id="rec-problems-list" class="list-stack">
+      {% for p in recs.recommended_problems %}
+        <a href="{{ url_for('practice_page') }}" class="list-item">
+          <div>
+            <strong>{{ p.title }}</strong>
+            <div style="font-size:0.8rem;color:var(--text-secondary);">{{ p.category }} · +{{ p.points }} XP</div>
+          </div>
+          <span class="pill pill-cyan">{{ p.difficulty }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("guidance-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    experience_level: document.getElementById("exp-level").value,
+    skill_level: document.getElementById("skill-level").value,
+    learning_goal: document.getElementById("learning-goal").value,
+  };
+  const res = await MentorUI.postJson("/api/recommendations", payload);
+  if (!res.ok || !res.data.ok) {
+    MentorUI.showToast("Could not update learning guidance.", "error");
+    return;
+  }
+  const recs = res.data.recommendations;
+  document.getElementById("rec-path-pill").textContent = `Predicted Path: ${recs.predicted_path}`;
+  document.getElementById("path-confidence").innerHTML = Object.entries(recs.confidence).map(([cls, pct]) => `
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:4px;">
+        <span>${MentorUI.escapeHtml(cls)} Track</span><strong>${pct}%</strong>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+  `).join("");
+  document.getElementById("path-roadmap").innerHTML = recs.learning_roadmap.map(s => `<div class="list-item">${MentorUI.escapeHtml(s)}</div>`).join("");
+  document.getElementById("rec-concepts-list").innerHTML = recs.recommended_concepts.map(c => `
+    <a href="/concepts?q=${encodeURIComponent(c.title)}" class="list-item">
+      <div><strong>${MentorUI.escapeHtml(c.title)}</strong><div style="font-size:0.8rem;color:var(--text-secondary);">${MentorUI.escapeHtml(c.reason)}</div></div>
+      <span class="pill pill-purple">${c.match_score}% match</span>
+    </a>
+  `).join("");
+  document.getElementById("rec-problems-list").innerHTML = recs.recommended_problems.map(p => `
+    <a href="/practice" class="list-item">
+      <div><strong>${MentorUI.escapeHtml(p.title)}</strong><div style="font-size:0.8rem;color:var(--text-secondary);">${MentorUI.escapeHtml(p.category)} · +${p.points} XP</div></div>
+      <span class="pill pill-cyan">${MentorUI.escapeHtml(p.difficulty)}</span>
+    </a>
+  `).join("");
+  MentorUI.showToast(`Learning path updated: ${recs.predicted_path}`, "success");
+});
+</script>
+{% endblock %}

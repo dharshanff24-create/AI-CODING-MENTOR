@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Student Profile &amp; Settings · AI Coding Mentor{% endblock %}
+{% block page_heading %}Student Profile &amp; Settings{% endblock %}
+{% block page_subheading %}{{ summary.profile.company }} · Internship Task {{ summary.profile.task_id }}{% endblock %}
+
+{% block content %}
+<div class="grid-sidebar-split">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Student Details &amp; Learning Preferences</h3>
+      <span class="pill pill-cyan">ID: {{ summary.profile.student_id }}</span>
+    </div>
+
+    <form id="profile-form" class="list-stack">
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="prof-name">Student Name</label>
+          <input type="text" id="prof-name" value="{{ summary.profile.name }}" required />
+        </div>
+        <div>
+          <label class="field-label" for="prof-id">Student Code</label>
+          <input type="text" id="prof-id" value="{{ summary.profile.student_id }}" disabled />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="prof-skill">Skill Level</label>
+          <select id="prof-skill">
+            {% for lvl in ["Beginner", "Intermediate", "Advanced"] %}
+              <option value="{{ lvl }}" {% if summary.profile.skill_level == lvl %}selected{% endif %}>{{ lvl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="prof-pace">Learning Pace</label>
+          <select id="prof-pace">
+            {% for pace in ["Relaxed", "Balanced", "Intensive"] %}
+              <option value="{{ pace }}" {% if summary.profile.preferred_pace == pace %}selected{% endif %}>{{ pace }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="prof-goal">Learning Goal</label>
+        <input type="text" id="prof-goal" value="{{ summary.profile.learning_goal }}" />
+      </div>
+
+      <div>
+        <label class="field-label" for="prof-minutes">Daily Study Target (minutes)</label>
+        <input type="number" id="prof-minutes" min="10" max="240" value="{{ summary.profile.daily_target_minutes }}" />
+      </div>
+
+      <div class="list-item">
+        <label><input type="checkbox" id="pref-hints" style="width:auto;" {% if summary.profile.preferences.show_hints %}checked{% endif %} /> Show practice hints</label>
+        <label><input type="checkbox" id="pref-beginner" style="width:auto;" {% if summary.profile.preferences.beginner_friendly_explanations %}checked{% endif %} /> Beginner-friendly explanations</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save Profile Settings</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Completed Topics &amp; Achievements</h3>
+    </div>
+
+    <h4>Level Status</h4>
+    <div class="list-item mb-16">
+      <div>
+        <strong>{{ summary.level.level_title }}</strong>
+        <div style="font-size:0.8rem;color:var(--text-secondary);">{{ summary.metrics.total_score }} / {{ summary.level.next_threshold }} XP</div>
+      </div>
+      <span class="pill pill-purple">{{ summary.level.progress_pct }}%</span>
+    </div>
+
+    <h4>Completed Concepts ({{ summary.completed_concept_ids|length }})</h4>
+    <div class="toolbar mb-16">
+      {% for cid in summary.completed_concept_ids %}
+        <span class="pill pill-emerald">{{ cid }}</span>
+      {% else %}
+        <span style="font-size:0.84rem;color:var(--text-secondary);">No concepts marked completed yet.</span>
+      {% endfor %}
+    </div>
+
+    <h4>Unlocked Badges</h4>
+    <div class="list-stack">
+      {% for b in summary.badges if b.unlocked %}
+        <div class="list-item">
+          <div>
+            <strong>{{ b.title }}</strong>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ b.description }}</div>
+          </div>
+          <span class="pill pill-emerald">{{ b.unlocked_at }}</span>
+        </div>
+      {% else %}
+        <div class="alert alert-info">Complete concepts, analyze code, or solve problems to unlock achievement badges!</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("profile-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById("prof-name").value,
+    skill_level: document.getElementById("prof-skill").value,
+    preferred_pace: document.getElementById("prof-pace").value,
+    learning_goal: document.getElementById("prof-goal").value,
+    daily_target_minutes: Number(document.getElementById("prof-minutes").value) || 45,
+    preferences: {
+      show_hints: document.getElementById("pref-hints").checked,
+      beginner_friendly_explanations: document.getElementById("pref-beginner").checked,
+    },
+  };
+  const res = await MentorUI.postJson("/api/profile", payload);
+  if (res.ok && res.data.ok) {
+    MentorUI.showToast("Profile and preferences saved to students.json!", "success");
+  } else {
+    MentorUI.showToast(res.data.error || "Failed to save profile.", "error");
+  }
+});
+</script>
+{% endblock %}

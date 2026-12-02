@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Error Detector · AI Coding Mentor{% endblock %}
+{% block page_heading %}Error Detection Module{% endblock %}
+{% block page_subheading %}AST, compiler, tokenizer &amp; scope analysis for Python errors{% endblock %}
+
+{% block content %}
+<div class="grid-sidebar-split">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Python Error Scanner</h3>
+      <button class="btn btn-secondary btn-sm" id="btn-buggy-sample">Load Buggy Sample</button>
+    </div>
+
+    <label class="field-label" for="error-code">Enter Python code to check</label>
+    <textarea id="error-code" class="code-editor" placeholder="Paste Python code with potential errors...">def check_passing(score)
+    if score = 50:
+        print("Borderline pass")
+    else
+        print("Score:", unknown_total)</textarea>
+
+    <div class="toolbar mt-16">
+      <button class="btn btn-primary" id="btn-detect-errors">Detect Errors</button>
+      <button class="btn btn-secondary" id="btn-use-fixed" disabled>Apply Suggested Fix to Editor</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Detected Errors &amp; Explanations</h3>
+      <span id="error-summary-pill" class="pill pill-purple">Ready</span>
+    </div>
+    <div id="errors-list" class="list-stack">
+      <div class="alert alert-info">Click <strong>Detect Errors</strong> to check syntax, indentation, missing colons/brackets, and undefined names.</div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-20" id="corrected-card" style="display:none;">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Suggested Corrected Code</h3>
+      <p class="card-subtitle" id="fixes-applied-note"></p>
+    </div>
+    <span id="compiles-pill" class="pill pill-emerald">Valid Syntax</span>
+  </div>
+  <pre class="code-block" id="corrected-code-block"></pre>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  let latestFixedCode = "";
+
+  document.getElementById("btn-buggy-sample").addEventListener("click", () => {
+    document.getElementById("error-code").value =
+`def process_items(items=[])
+    total = 0
+    for item in items:
+        total += item
+    if total = 0
+        print("Empty:", missing_label)
+    return total`;
+  });
+
+  document.getElementById("btn-use-fixed").addEventListener("click", () => {
+    if (latestFixedCode) {
+      document.getElementById("error-code").value = latestFixedCode;
+      MentorUI.showToast("Applied suggested fixes to editor. Re-run Detect Errors to verify!", "info");
+    }
+  });
+
+  document.getElementById("btn-detect-errors").addEventListener("click", async () => {
+    const code = document.getElementById("error-code").value;
+    const listEl = document.getElementById("errors-list");
+    const pillEl = document.getElementById("error-summary-pill");
+
+    const res = await MentorUI.postJson("/api/detect-errors", { code });
+    if (!res.ok || !res.data.ok) {
+      listEl.innerHTML = `<div class="alert alert-error">${MentorUI.escapeHtml(res.data.error || "Scan failed.")}</div>`;
+      return;
+    }
+
+    const d = res.data;
+    MentorUI.updateTopbarScore(d.total_score);
+    MentorUI.notifyBadges(d.new_badges);
+
+    if (d.issue_count === 0) {
+      pillEl.className = "pill pill-emerald";
+      pillEl.textContent = "0 Issues";
+      listEl.innerHTML = `<div class="alert alert-success">No syntax, indentation, or undefined-name errors detected!</div>`;
+    } else {
+      pillEl.className = "pill pill-rose";
+      pillEl.textContent = `${d.error_count} Error(s), ${d.warning_count} Warning(s)`;
+      listEl.innerHTML = d.issues.map(issue => `
+        <div class="alert ${issue.severity === "error" ? "alert-error" : "alert-warning"}">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <strong>${MentorUI.escapeHtml(issue.type)}</strong>
+            <span class="pill pill-purple">Line ${issue.line}, Col ${issue.column || 1}</span>
+          </div>
+          <div>${MentorUI.formatMarkdownLite(issue.message)}</div>
+          <div style="margin-top:6px;font-size:0.82rem;opacity:0.9;"><strong>Why:</strong> ${MentorUI.formatMarkdownLite(issue.why)}</div>
+          <div style="margin-top:4px;font-size:0.82rem;"><strong>Fix:</strong> ${MentorUI.formatMarkdownLite(issue.suggestion)}</div>
+        </div>
+      `).join("");
+    }
+
+    latestFixedCode = d.after_code || "";
+    const fixBtn = document.getElementById("btn-use-fixed");
+    const corrCard = document.getElementById("corrected-card");
+    if (d.fixes_applied && d.fixes_applied.length > 0) {
+      corrCard.style.display = "block";
+      fixBtn.disabled = false;
+      document.getElementById("fixes-applied-note").textContent = d.fixes_applied.join(" | ");
+      document.getElementById("corrected-code-block").textContent = latestFixedCode;
+      const compPill = document.getElementById("compiles-pill");
+      compPill.className = d.corrected_compiles ? "pill pill-emerald" : "pill pill-amber";
+      compPill.textContent = d.corrected_compiles ? "Auto-Fix Compiles Cleanly" : "Partial Auto-Fix (Manual Review Needed)";
+    } else {
+      corrCard.style.display = "none";
+      fixBtn.disabled = true;
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Code Explainer · AI Coding Mentor{% endblock %}
+{% block page_heading %}Code Explanation Module{% endblock %}
+{% block page_subheading %}AST-powered structural breakdown &amp; beginner-friendly line-by-line guide{% endblock %}
+
+{% block content %}
+<div class="grid-sidebar-split">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Code Editor</h3>
+      <div class="toolbar">
+        <select id="explain-lang" style="width: auto;">
+          <option value="python" selected>Python (Full AST Support)</option>
+          <option value="javascript">JavaScript (Token Summary)</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="btn-load-sample">Load Sample</button>
+      </div>
+    </div>
+
+    <label class="field-label" for="explain-code">Paste or write code to explain</label>
+    <textarea id="explain-code" class="code-editor" placeholder="Paste Python code here...">import math
+
+def circle_stats(radius):
+    """Calculate area and circumference."""
+    area = math.pi * (radius ** 2)
+    return round(area, 2)
+
+radii = [2, 5, 10]
+for r in radii:
+    if r > 3:
+        print(f"Radius {r} -> Area: {circle_stats(r)}")</textarea>
+
+    <div class="toolbar mt-16">
+      <button class="btn btn-primary" id="btn-analyze-code">Analyze Code</button>
+      <button class="btn btn-secondary" id="btn-clear-explain">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Detected Elements &amp; Concepts</h3>
+    </div>
+    <div id="explain-summary" class="alert alert-info">
+      Click <strong>Analyze Code</strong> to inspect functions, classes, loops, variables, imports, conditions, and concepts.
+    </div>
+
+    <div id="explain-concepts" class="toolbar mb-16"></div>
+
+    <div class="grid-2" id="explain-stats-grid" style="display:none; gap:10px;">
+      <div class="list-item"><span>Imports</span><strong id="cnt-imports">0</strong></div>
+      <div class="list-item"><span>Functions</span><strong id="cnt-functions">0</strong></div>
+      <div class="list-item"><span>Classes</span><strong id="cnt-classes">0</strong></div>
+      <div class="list-item"><span>Loops</span><strong id="cnt-loops">0</strong></div>
+      <div class="list-item"><span>Conditions</span><strong id="cnt-conditions">0</strong></div>
+      <div class="list-item"><span>Variables</span><strong id="cnt-variables">0</strong></div>
+    </div>
+
+    <div id="explain-elements-detail" class="list-stack mt-16"></div>
+  </div>
+</div>
+
+<div class="card mt-20">
+  <div class="card-header">
+    <h3 class="card-title">Line-by-Line Explanation</h3>
+    <span class="pill pill-purple">Beginner-Friendly</span>
+  </div>
+  <div id="explain-lines">
+    <p style="color: var(--text-secondary); margin: 0;">Line-by-line explanations will appear here after analysis.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const sampleCode = `class StudentTracker:
+    def __init__(self, name):
+        self.name = name
+        self.scores = [85, 92, 78]
+
+    def average(self):
+        total = 0
+        for score in self.scores:
+            total += score
+        return round(total / len(self.scores), 1)
+
+learner = StudentTracker("Dharshan M")
+if learner.average() >= 80:
+    print(f"{learner.name}: Distinction ({learner.average()})")`;
+
+  document.getElementById("btn-load-sample").addEventListener("click", () => {
+    document.getElementById("explain-code").value = sampleCode;
+  });
+
+  document.getElementById("btn-clear-explain").addEventListener("click", () => {
+    document.getElementById("explain-code").value = "";
+    document.getElementById("explain-lines").innerHTML = '<p style="color: var(--text-secondary); margin: 0;">Cleared editor.</p>';
+    document.getElementById("explain-concepts").innerHTML = "";
+    document.getElementById("explain-elements-detail").innerHTML = "";
+    document.getElementById("explain-stats-grid").style.display = "none";
+  });
+
+  document.getElementById("btn-analyze-code").addEventListener("click", async () => {
+    const code = document.getElementById("explain-code").value;
+    const language = document.getElementById("explain-lang").value;
+    const summaryEl = document.getElementById("explain-summary");
+
+    const res = await MentorUI.postJson("/api/explain", { code, language });
+    if (!res.ok || !res.data.ok) {
+      summaryEl.className = "alert alert-error";
+      summaryEl.textContent = res.data.error || "Could not analyze code.";
+      return;
+    }
+
+    const d = res.data;
+    summaryEl.className = "alert alert-success";
+    summaryEl.innerHTML = MentorUI.formatMarkdownLite(d.summary);
+
+    MentorUI.updateTopbarScore(d.total_score);
+    MentorUI.notifyBadges(d.new_badges);
+
+    const conceptsDiv = document.getElementById("explain-concepts");
+    conceptsDiv.innerHTML = (d.detected_concepts || []).map(c =>
+      `<a href="/concepts?q=${encodeURIComponent(c.title)}" class="pill pill-purple">${MentorUI.escapeHtml(c.title)}</a>`
+    ).join("");
+
+    const el = d.elements;
+    document.getElementById("explain-stats-grid").style.display = "grid";
+    document.getElementById("cnt-imports").textContent = el.imports.length;
+    document.getElementById("cnt-functions").textContent = el.functions.length;
+    document.getElementById("cnt-classes").textContent = el.classes.length;
+    document.getElementById("cnt-loops").textContent = el.loops.length;
+    document.getElementById("cnt-conditions").textContent = el.conditions.length;
+    document.getElementById("cnt-variables").textContent = el.variables.length;
+
+    const detailList = [];
+    el.functions.forEach(f => detailList.push(`<div class="list-item"><div><strong>def ${MentorUI.escapeHtml(f.name)}(${MentorUI.escapeHtml(f.params.join(", "))})</strong><div style="font-size:0.78rem;color:var(--text-secondary);">Line ${f.line}${f.recursive ? " · Recursive" : ""}</div></div><span class="pill pill-cyan">Function</span></div>`));
+    el.classes.forEach(c => detailList.push(`<div class="list-item"><div><strong>class ${MentorUI.escapeHtml(c.name)}</strong><div style="font-size:0.78rem;color:var(--text-secondary);">Line ${c.line} · Methods: ${MentorUI.escapeHtml(c.methods.join(", ") || "none")}</div></div><span class="pill pill-amber">Class</span></div>`));
+    el.variables.slice(0, 6).forEach(v => detailList.push(`<div class="list-item"><div><strong>${MentorUI.escapeHtml(v.name)}</strong><div style="font-size:0.78rem;color:var(--text-secondary);">Line ${v.line} · ${MentorUI.escapeHtml(v.value_summary)}</div></div><span class="pill pill-emerald">Variable</span></div>`));
+    document.getElementById("explain-elements-detail").innerHTML = detailList.join("");
+
+    const linesHtml = (d.line_by_line || []).map(row => `
+      <div class="explain-row">
+        <div class="line-num">L${row.line}</div>
+        <div class="line-code">${MentorUI.escapeHtml(row.code)}</div>
+        <div>${MentorUI.formatMarkdownLite(row.explanation)}</div>
+      </div>
+    `).join("");
+    document.getElementById("explain-lines").innerHTML = linesHtml || '<p style="color: var(--text-secondary);">No executable lines found.</p>';
+  });
+})();
+</script>
+{% endblock %}

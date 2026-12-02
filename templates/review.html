@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Code Review &amp; Suggestions · AI Coding Mentor{% endblock %}
+{% block page_heading %}Code Review &amp; Improvement Studio{% endblock %}
+{% block page_subheading %}Real-time 100-point PEP 8 quality score + side-by-side refactoring suggestions{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Submit Python Code for Review &amp; Refactoring</h3>
+    <button class="btn btn-secondary btn-sm" id="btn-review-sample">Load Refactorable Sample</button>
+  </div>
+  <textarea id="review-code" class="code-editor">def CalcAvg(a):
+    x = 0
+    for i in range(len(a)):
+        x = x + a[i]
+    flag = True
+    if flag == True:
+        print("Avg:", x / len(a))
+    return x / len(a)</textarea>
+  <div class="toolbar mt-16">
+    <button class="btn btn-primary" id="btn-run-review">Run Code Review &amp; Suggestions</button>
+  </div>
+</div>
+
+<div class="grid-2 mt-20">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Real-Time Code Quality Score</h3>
+        <p class="card-subtitle">Transparent rule-based rubric out of 100</p>
+      </div>
+      <div class="xp-chip" id="review-score-badge">-- / 100</div>
+    </div>
+    <div id="review-breakdown" class="list-stack">
+      <div class="alert alert-info">Run review to see score breakdown for readability, naming, complexity, documentation, and cleanliness.</div>
+    </div>
+    <div id="review-deductions" class="list-stack mt-16"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Improvement Suggestions</h3>
+      <span class="pill pill-purple" id="suggest-count-pill">Ready</span>
+    </div>
+    <div id="suggest-list" class="list-stack">
+      <div class="alert alert-info">Actionable variable naming, repetition, function length, and Pythonic practice tips will appear here.</div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-20">
+  <div class="card-header">
+    <h3 class="card-title">Original vs. Improved Code (Side-by-Side)</h3>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label class="field-label">Original Code</label>
+      <pre class="code-block" id="compare-original"></pre>
+    </div>
+    <div>
+      <label class="field-label">Suggested Refactored Code</label>
+      <pre class="code-block" id="compare-improved"></pre>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  document.getElementById("btn-review-sample").addEventListener("click", () => {
+    document.getElementById("review-code").value =
+`def ProcessStudentMarks(d):
+    tmp = []
+    for i in range(len(d)):
+        tmp.append(d[i] * 2)
+    isReady = True
+    if isReady == True:
+        print("Done")
+    return tmp`;
+  });
+
+  document.getElementById("btn-run-review").addEventListener("click", async () => {
+    const code = document.getElementById("review-code").value;
+    const [revRes, sugRes] = await Promise.all([
+      MentorUI.postJson("/api/review", { code }),
+      MentorUI.postJson("/api/suggest", { code }),
+    ]);
+
+    if (!revRes.ok || !revRes.data.ok) {
+      document.getElementById("review-breakdown").innerHTML = `<div class="alert alert-error">${MentorUI.escapeHtml(revRes.data.error || "Review failed.")}</div>`;
+      return;
+    }
+
+    const r = revRes.data;
+    MentorUI.notifyBadges(r.new_badges);
+    document.getElementById("review-score-badge").textContent = `${r.total_score} / 100 (${r.grade})`;
+
+    const bars = r.breakdown.map(b => {
+      const pct = Math.round((b.score / b.max) * 100);
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
+            <span>${MentorUI.escapeHtml(b.label)}</span>
+            <strong>${b.score} / ${b.max}</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join("");
+    document.getElementById("review-breakdown").innerHTML = bars;
+
+    const dedHtml = (r.deductions || []).map(d =>
+      `<div class="alert alert-warning"><strong>${MentorUI.escapeHtml(d.criterion)} (${d.points} pts):</strong> ${MentorUI.escapeHtml(d.reason)}</div>`
+    ).join("") + (r.positives || []).map(p =>
+      `<div class="alert alert-success">${MentorUI.escapeHtml(p)}</div>`
+    ).join("");
+    document.getElementById("review-deductions").innerHTML = dedHtml;
+
+    if (sugRes.ok && sugRes.data.ok) {
+      const s = sugRes.data;
+      document.getElementById("suggest-count-pill").textContent = `${s.suggestion_count} Suggestion(s)`;
+      document.getElementById("suggest-list").innerHTML = (s.suggestions || []).map(item => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:600;font-size:0.88rem;">${MentorUI.formatMarkdownLite(item.title)}</div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;">${MentorUI.formatMarkdownLite(item.detail)}</div>
+          </div>
+          <span class="pill pill-purple">L${item.line}</span>
+        </div>
+      `).join("") || `<div class="alert alert-success">${MentorUI.escapeHtml(s.summary)}</div>`;
+
+      document.getElementById("compare-original").textContent = s.original_code;
+      document.getElementById("compare-improved").textContent = s.improved_code;
+    }
+  });
+})();
+</script>
+{% endblock %}

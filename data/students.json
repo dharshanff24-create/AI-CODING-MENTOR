@@ -1,0 +1,20 @@
+{
+  "DAS015035": {
+    "student_id": "DAS015035",
+    "name": "Dharshan M",
+    "company": "Data Alcott Systems",
+    "task_id": "AI-LT-005",
+    "role": "Data Science & AI Intern",
+    "skill_level": "Beginner",
+    "experience_level": "Some Experience (3-12 months)",
+    "learning_goal": "Data Science & Python Mastery",
+    "preferred_pace": "Balanced",
+    "daily_target_minutes": 45,
+    "joined_at": "2026-12-02",
+    "preferences": {
+      "show_hints": true,
+      "beginner_friendly_explanations": true,
+      "auto_format_suggestions": true
+    }
+  }
+}

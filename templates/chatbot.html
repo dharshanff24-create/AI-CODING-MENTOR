@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}AI Mentor Chat · AI Coding Mentor{% endblock %}
+{% block page_heading %}AI Coding Mentor Q&amp;A Chatbot{% endblock %}
+{% block page_subheading %}Ask Python programming questions, explore examples, or paste code for inline debugging{% endblock %}
+
+{% block content %}
+<div class="grid-sidebar-split">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">AI Coding Mentor</h3>
+        <p class="card-subtitle">Active Engine: <strong>{{ chatbot_mode }}</strong></p>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="btn-clear-chat">Clear History</button>
+    </div>
+
+    <div class="chat-window" id="chat-window">
+      {% if not chat_history %}
+        <div class="chat-bubble chat-mentor">
+          <div class="chat-meta">AI Coding Mentor · {{ chatbot_mode }}</div>
+          <div>Hi {{ student.name }}! Ask me anything about Python concepts, error messages (`SyntaxError`, `IndentationError`, `NameError`), or paste a snippet to inspect.</div>
+        </div>
+      {% else %}
+        {% for turn in chat_history %}
+          <div class="chat-bubble chat-user">
+            <div class="chat-meta" style="color:rgba(255,255,255,0.8);">{{ student.name }} · {{ turn.timestamp }}</div>
+            <div>{{ turn.user }}</div>
+          </div>
+          <div class="chat-bubble chat-mentor">
+            <div class="chat-meta">AI Coding Mentor · {{ turn.mode }}</div>
+            <div class="mentor-md">{{ turn.mentor }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <form id="chat-form" class="mt-16" style="display:flex;gap:10px;">
+      <input type="text" id="chat-input" placeholder="Ask e.g. 'How do dictionaries work?' or 'Why do I get IndentationError?'" />
+      <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Send</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Suggested Questions</h3>
+    </div>
+    <div class="list-stack">
+      {% for q in [
+        "What is the difference between a list and a tuple?",
+        "How does recursion work in Python?",
+        "Why do I get IndentationError?",
+        "How do I handle exceptions with try and except?",
+        "How do dictionaries work?",
+        "What is inheritance in OOP?",
+        "How do list comprehensions work?"
+      ] %}
+        <button type="button" class="list-item suggested-q" data-question="{{ q }}" style="cursor:pointer;text-align:left;color:var(--text-primary);">
+          <span>{{ q }}</span>
+          <span class="pill pill-purple">Ask</span>
+        </button>
+      {% endfor %}
+    </div>
+
+    <div class="alert alert-info mt-16">
+      <strong>Honest AI Engine Disclosure:</strong> Currently running <strong>{{ chatbot_mode }}</strong>. Configure <code>OPENAI_API_KEY</code> or <code>GEMINI_API_KEY</code> in your environment to switch to an external LLM API.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const win = document.getElementById("chat-window");
+  document.querySelectorAll(".mentor-md").forEach(el => {
+    el.innerHTML = MentorUI.formatMarkdownLite(el.textContent);
+  });
+  win.scrollTop = win.scrollHeight;
+
+  async function sendQuestion(text) {
+    const msg = (text || "").trim();
+    if (!msg) return;
+
+    const userBubble = document.createElement("div");
+    userBubble.className = "chat-bubble chat-user";
+    userBubble.innerHTML = `<div class="chat-meta" style="color:rgba(255,255,255,0.8);">You</div><div>${MentorUI.escapeHtml(msg)}</div>`;
+    win.appendChild(userBubble);
+    win.scrollTop = win.scrollHeight;
+
+    const res = await MentorUI.postJson("/api/chatbot/ask", { message: msg });
+    const d = res.data;
+
+    const mentorBubble = document.createElement("div");
+    mentorBubble.className = "chat-bubble chat-mentor";
+    if (!res.ok || !d.ok) {
+      mentorBubble.innerHTML = `<div class="chat-meta">Error</div><div>${MentorUI.escapeHtml(d.error || "Could not answer question.")}</div>`;
+    } else {
+      const codeHtml = d.example ? `<pre class="code-block" style="margin-top:10px;">${MentorUI.escapeHtml(d.example)}</pre>` : "";
+      mentorBubble.innerHTML = `
+        <div class="chat-meta">AI Coding Mentor · ${MentorUI.escapeHtml(d.mode)} · Topic: ${MentorUI.escapeHtml(d.matched_topic || "Python")}</div>
+        <div>${MentorUI.formatMarkdownLite(d.reply)}</div>
+        ${codeHtml}
+      `;
+    }
+    win.appendChild(mentorBubble);
+    win.scrollTop = win.scrollHeight;
+  }
+
+  document.getElementById("chat-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chat-input");
+    const val = input.value;
+    input.value = "";
+    await sendQuestion(val);
+  });
+
+  document.querySelectorAll(".suggested-q").forEach(btn => {
+    btn.addEventListener("click", () => sendQuestion(btn.dataset.question));
+  });
+
+  document.getElementById("btn-clear-chat").addEventListener("click", async () => {
+    await MentorUI.postJson("/api/chatbot/clear", {});
+    win.innerHTML = `<div class="chat-bubble chat-mentor"><div class="chat-meta">AI Coding Mentor</div><div>Conversation cleared. Ask your next Python question!</div></div>`;
+  });
+})();
+</script>
+{% endblock %}

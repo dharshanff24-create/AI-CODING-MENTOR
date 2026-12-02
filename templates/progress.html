@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Progress &amp; Gamification · AI Coding Mentor{% endblock %}
+{% block page_heading %}Student Progress &amp; Gamification{% endblock %}
+{% block page_subheading %}Persistent JSON metrics, Pandas analytics, Chart.js graphs &amp; achievement badges{% endblock %}
+
+{% block content %}
+<div class="grid-4">
+  <div class="card stat-card">
+    <div class="stat-label">Level &amp; Score</div>
+    <div class="stat-value" style="color:var(--accent-cyan);">{{ summary.metrics.total_score }} XP</div>
+    <div class="stat-foot">{{ summary.level.level_title }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Sessions &amp; Streak</div>
+    <div class="stat-value">{{ summary.metrics.total_sessions }}</div>
+    <div class="stat-foot">{{ summary.metrics.streak_days }} day(s) active streak</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Code Workbench Runs</div>
+    <div class="stat-value">{{ summary.metrics.code_analyses_count + summary.metrics.errors_fixed_count + summary.metrics.reviews_completed_count }}</div>
+    <div class="stat-foot">Last Review: {{ summary.metrics.last_review_score if summary.metrics.last_review_score is not none else "N/A" }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Achievement Badges</div>
+    <div class="stat-value">{{ summary.unlocked_badges_count }} / {{ summary.badges|length }}</div>
+    <div class="stat-foot">Exportable JSON history</div>
+  </div>
+</div>
+
+<div class="grid-2 mt-20">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Concept Mastery by Category</h3>
+    </div>
+    <div style="height:260px;"><canvas id="categoryChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Practice Problems Solved by Difficulty</h3>
+    </div>
+    <div style="height:260px;"><canvas id="difficultyChart"></canvas></div>
+  </div>
+</div>
+
+<div class="card mt-20">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Achievement Badges &amp; Milestones</h3>
+      <p class="card-subtitle">Unlocked automatically as you analyze code, learn concepts, and solve problems</p>
+    </div>
+    <a href="/api/progress/export" target="_blank" class="btn btn-secondary btn-sm">Export JSON Report</a>
+  </div>
+  <div class="grid-4">
+    {% for badge in summary.badges %}
+      <div class="badge-card {% if badge.unlocked %}unlocked{% else %}locked{% endif %}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>{{ badge.title }}</strong>
+          <span class="pill {% if badge.unlocked %}pill-emerald{% else %}pill-purple{% endif %}">
+            {{ "Unlocked" if badge.unlocked else "Locked" }}
+          </span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);">{{ badge.description }}</div>
+        {% if badge.unlocked_at %}
+          <div style="font-size:0.72rem;color:var(--accent-emerald);margin-top:8px;">Earned: {{ badge.unlocked_at }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const cats = {{ summary.charts.concept_categories | tojson }};
+  const diffs = {{ summary.charts.problem_difficulty | tojson }};
+
+  const cCtx = document.getElementById("categoryChart");
+  if (cCtx && typeof Chart !== "undefined") {
+    new Chart(cCtx, {
+      type: "bar",
+      data: {
+        labels: cats.map(c => c.category),
+        datasets: [
+          { label: "Completed", data: cats.map(c => c.completed), backgroundColor: "#8b5cf6" },
+          { label: "Total", data: cats.map(c => c.total), backgroundColor: "rgba(148,163,184,0.25)" }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "#cbd5e1" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+        }
+      }
+    });
+  }
+
+  const dCtx = document.getElementById("difficultyChart");
+  if (dCtx && typeof Chart !== "undefined") {
+    new Chart(dCtx, {
+      type: "doughnut",
+      data: {
+        labels: diffs.map(d => `${d.difficulty} (${d.solved}/${d.total})`),
+        datasets: [{
+          data: diffs.map(d => d.solved > 0 ? d.solved : 0.01),
+          backgroundColor: ["#10b981", "#6366f1", "#f59e0b"],
+          borderColor: "#0d1326",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } } }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}
